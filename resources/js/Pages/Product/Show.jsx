@@ -360,7 +360,7 @@ export default function ProductShow({ product, related = [], cartCount = 0 }) {
 
                                         {product.sizes.length === 0 && (
                                             <p className="col-span-3 text-xs italic text-brand-text-muted">
-                                                Sin talles cargados.
+                                                No hay talles disponibles por el momento.
                                             </p>
                                         )}
                                     </div>

@@ -43,7 +43,8 @@ class ProductController extends Controller
         }
 
         if ($request->filled('size')) {
-            $query->whereHas('sizes', fn($q) => $q->where('sizes.id', $request->size));
+            $query->whereHas('sizes', fn($q) => $q->where('sizes.id', $request->size)
+                ->where('product_size.stock', '>', 0));
         }
 
         if ($request->filled('gender')) {
@@ -169,10 +170,7 @@ class ProductController extends Controller
         $product->categories()->sync($request->input('categories', []));
         $product->colors()->sync($request->input('colors', []));
         $product->genders()->sync($request->input('genders', []));
-        $product->sizes()->sync(
-            collect($request->input('sizes', []))
-                ->mapWithKeys(fn($s) => [$s['id'] => ['stock' => $s['stock']]])
-        );
+        $this->syncSizes($product, $request);
 
         $this->addToCombos($product, $request);
 
@@ -255,12 +253,22 @@ class ProductController extends Controller
         $product->categories()->sync($request->input('categories', []));
         $product->colors()->sync($request->input('colors', []));
         $product->genders()->sync($request->input('genders', []));
-        $product->sizes()->sync(
-            collect($request->input('sizes', []))
-                ->mapWithKeys(fn($s) => [$s['id'] => ['stock' => $s['stock']]])
-        );
+        $this->syncSizes($product, $request);
 
         return back()->with('success', 'Producto actualizado correctamente.');
+    }
+
+    /**
+     * Sincroniza los talles del producto. Un talle con stock 0 se considera
+     * destildado: no se guarda, así no aparece en filtros ni listados.
+     */
+    private function syncSizes(Product $product, Request $request): void
+    {
+        $product->sizes()->sync(
+            collect($request->input('sizes', []))
+                ->filter(fn ($s) => (int) $s['stock'] > 0)
+                ->mapWithKeys(fn ($s) => [$s['id'] => ['stock' => (int) $s['stock']]])
+        );
     }
 
     public function destroy(Product $product)

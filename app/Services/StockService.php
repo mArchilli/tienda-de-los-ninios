@@ -58,6 +58,14 @@ class StockService
 
         if ($existing) {
             $newStock = max(0, (int) $existing->pivot->stock + $delta);
+
+            // Talle agotado: se destilda (se elimina la fila). Si luego se
+            // repone stock (ej. pedido cancelado), se vuelve a crear abajo.
+            if ($newStock === 0) {
+                $product->sizes()->detach($sizeId);
+                return;
+            }
+
             $product->sizes()->updateExistingPivot($sizeId, ['stock' => $newStock]);
             return;
         }

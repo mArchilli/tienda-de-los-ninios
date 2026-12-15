@@ -328,7 +328,9 @@ function SizePicker({ sizes, selectedSizes, onToggle, onSetStock }) {
                                     </div>
                                     {selected ? (
                                         <div className="space-y-1">
-                                            <p className="text-[10px] text-brand-text-muted">Stock disponible</p>
+                                            <p className="text-[10px] text-brand-text-muted">
+                                                {Number(selectedSizes[s.id]) === 0 ? 'Con 0 se destilda al guardar' : 'Stock disponible'}
+                                            </p>
                                             <input
                                                 id={`size-stock-${s.id}`}
                                                 type="number"

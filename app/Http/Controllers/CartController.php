@@ -404,22 +404,21 @@ class CartController extends Controller
     {
         $data = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
-            'size_id'    => ['nullable', 'integer', 'exists:sizes,id'],
+            'size_id'    => ['required', 'integer', 'exists:sizes,id'],
             'quantity'   => ['required', 'integer', 'min:1', 'max:99'],
+        ], [
+            'size_id.required' => 'Selecciona un talle.',
         ]);
 
         $product = Product::with('sizes')->findOrFail($data['product_id']);
 
-        $sizeName = null;
-        if (! empty($data['size_id'])) {
-            $size = $product->sizes->firstWhere('id', $data['size_id']);
-            if (! $size) {
-                return back()->withErrors(['size_id' => 'Talle inválido para este producto.']);
-            }
-            $sizeName = $size->name;
+        $size = $product->sizes->firstWhere('id', $data['size_id']);
+        if (! $size) {
+            return back()->withErrors(['size_id' => 'Talle inválido para este producto.']);
         }
+        $sizeName = $size->name;
 
-        $key  = 'p-' . $product->id . '-' . ($data['size_id'] ?? 'none');
+        $key  = 'p-' . $product->id . '-' . $data['size_id'];
         $cart = $this->getCart();
 
         if (isset($cart['products'][$key])) {
